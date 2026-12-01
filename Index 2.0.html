@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>2026 Sports Analytics</title>
+<style>
+:root{--bg:#0b0f17;--sf:#111827;--bd:#1f2937;--tx:#e5e7eb;--mu:#9ca3af;--ac:#38bdf8;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.mono,.n{font-family:'JetBrains Mono',ui-monospace,monospace}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--bd)}
+.tick{overflow:hidden;white-space:nowrap;background:var(--sf);font-size:12px;color:var(--mu);padding:6px 0}
+.tick div{display:inline-block;padding-left:100%;animation:t 120s linear infinite}@keyframes t{to{transform:translateX(-100%)}}
+nav{display:flex;overflow-x:auto;gap:4px;padding:6px 8px}
+nav button,.b{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 11px;cursor:pointer;white-space:nowrap}
+nav button.on,.b.on{background:var(--ac);color:#04121c;border-color:var(--ac)}
+main{max-width:980px;margin:auto;padding:12px}
+.fl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+select,input[type=text]{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px;flex:1;min-width:110px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.kp .card{margin:0}.kp small{color:var(--mu);display:block}.kp b{font-size:18px}
+.t{display:inline-block;min-width:30px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:700;color:#06101a;font-size:12px}
+.S{background:#f0abfc}.Ap{background:#f472b6}.A{background:#fb923c}.Bp{background:#facc15}.B{background:#a3e635}.Cp{background:#4ade80}.C{background:#2dd4bf}.D{background:#94a3b8}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.mu{color:var(--mu);font-size:12px}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:right}td:first-child,th:first-child{text-align:left}
+.g{cursor:pointer}svg{width:100%;height:auto}h3{margin:14px 0 8px}.up{color:#4ade80}.dn{color:#f87171}
+input[type=range]{width:100%}.pin{border-color:var(--ac)}
+</style></head><body>
+<header><div class="tick"><div id="tk"></div></div><nav id="nav"></nav></header><main id="m"></main>
+<script>
+const D=`0222,OLY,USA,2,Canada,1,Gold Medal,10
+0705,WC,Mexico,2,England,3,Round of 16,9.7
+0610,NBA,Spurs,106,Knicks,107,Finals G4,9.6
+0606,NHL,Golden Knights,5,Hurricanes,4,Cup Final G3,9.6
+0613,NBA,Knicks,94,Spurs,90,Finals G5,9.6
+0919,CFB,LSU,,Ole Miss,,Week 3,9.5
+0715,WC,Argentina,2,England,1,Semifinal,9.5
+0428,UCL,PSG,5,Bayern Munich,4,SF Leg 1,9.5
+0329,NCAAM,UConn,73,Duke,72,Elite Eight,9.4
+0101,CFB,Ole Miss,39,Georgia,34,Sugar Bowl,9.4
+0703,WC,Argentina,3,Cape Verde,2,Round of 32,9.3
+1126,NFL,Bears,39,Lions,35,Wk 12 Thanksgiving,9.3
+0125,NFL,Rams,,Seahawks,,NFC Championship,9.3
+0605,NBA,Knicks,105,Spurs,104,Finals G2,9.3
+0530,NBA,Spurs,111,Thunder,103,West Final G7,9.3
+0412,GOLF,Rory McIlroy,-12,,,The Masters,9.3
+0707,WC,Argentina,3,Egypt,2,Round of 16,9.3
+1114,CFB,Utah,40,Arizona,39,Week 11,9.3
+0629,WC,Morocco,1,Netherlands,1,Round of 32 (PK 3-2),9.2
+1012,NFL,Bills,37,Rams,34,Week 5,9.2
+1107,CFB,BYU,20,Utah,28,Week 10,9.2
+0702,WC,Croatia,1,Portugal,2,Round of 32,9.2
+0108,CFB,Miami,31,Ole Miss,27,Fiesta Bowl,9.2
+1024,MLB,Rays,4,Brewers,5,World Series G2,9.1
+0629,WC,Brazil,2,Japan,1,Round of 32,9.1
+1010,CFB,Texas,24,Oklahoma,27,Red River Shootout,9.1
+0415,UCL,Bayern Munich,4,Real Madrid,3,QF Leg 2,9.1
+0119,CFB,Miami,21,Indiana,27,National Championship,9.1
+0927,NFL,Rams,26,Broncos,30,Week 3,9.1
+1011,NFL,49ers,32,Seahawks,29,Week 5,9
+1017,CFB,Notre Dame,24,BYU,28,Week 7,9
+0602,NHL,Golden Knights,5,Hurricanes,4,Cup Final G1,9
+1107,CFB,Miami,24,Notre Dame,31,Week 10,9
+1004,MLB,Padres,3,Brewers,4,NLDS G2,8.9
+1010,CFB,Georgia,20,Alabama,17,Week 6,8.9
+0701,WC,Belgium,3,Senegal,2,Round of 32,8.9
+0604,NHL,Golden Knights,3,Hurricanes,4,Cup Final G2,8.9
+0603,NBA,Knicks,105,Spurs,95,Finals G1,8.9
+0719,WC,Spain,1,Argentina,0,Final,8.8
+1114,CFB,Texas,22,LSU,16,Week 11,8.8
+1101,NFL,Chiefs,24,Broncos,28,Week 8,8.8
+1024,CFB,BYU,31,UCF,39,Week 8,8.8
+1015,MLB,Brewers,6,Dodgers,4,NLCS G4,8.8
+0629,WC,Paraguay,1,Germany,1,Round of 32 (PK 4-3),8.8
+0110,NFL,Packers,27,Bears,31,Wild Card,8.7
+1126,NFL,Eagles,39,Cowboys,38,Wk 12 Thanksgiving,8.7
+0322,NCAAM,St. John's,67,Kansas,65,2nd Round,8.7
+1012,MLB,Dodgers,4,Brewers,7,NLCS G2,8.7
+1017,CFB,Auburn,27,Georgia,24,Week 7,8.6
+1007,MLB,Rays,4,Yankees,3,ALDS G3,8.6
+1011,NFL,Jaguars,19,Eagles,17,Week 5,8.6
+0705,WC,Norway,2,Brazil,1,Round of 16,8.6
+0518,NHL,Canadiens,3,Sabres,2,Round 2 G7,8.6
+0614,WC,Netherlands,2,Japan,2,Group F,8.6
+0317,WBC,Venezuela,3,USA,2,WBC Final,8.6
+0530,UCL,PSG,1,Arsenal,1,Final (PK 4-3),8.6
+0930,MLB,Phillies,4,Braves,3,Wild Card G2,8.5
+0617,WC,England,4,Croatia,2,Group L,8.5
+0315,WBC,USA,2,Dominican Republic,1,WBC,8.5
+0117,NFL,Bills,30,Broncos,33,AFC Divisional,8.5
+0321,NCAAM,Vanderbilt,72,Nebraska,74,2nd Round,8.5
+1017,CFB,Ohio State,19,Indiana,15,Week 7,8.5
+0320,NCAAM,Santa Clara,84,Kentucky,89,1st Round,8.5
+0609,NBA,Spurs,115,Knicks,111,Finals G3,8.5
+0118,NFL,Rams,20,Bears,17,NFC Divisional,8.4
+0327,NCAAM,St. John's,75,Duke,80,Sweet 16,8.4
+0927,NFL,Ravens,34,Cowboys,31,Week 3,8.4
+1122,NFL,Jaguars,18,Giants,23,Week 11,8.4
+0906,CFB,Louisville,38,Ole Miss,41,Week 1,8.4
+1017,CFB,Florida,27,Texas,24,Week 7,8.4
+1112,NFL,Commanders,24,Giants,21,Week 10,8.4
+1003,MLB,Yankees,0,Rays,1,ALDS G1,8.4
+0630,WC,Norway,2,Ivory Coast,1,Round of 32,8.4
+1018,NFL,Texans,34,Jaguars,31,Week 6,8.4
+0514,GOLF,Aaron Rai,-9,,,PGA Championship,8.4
+1004,NFL,Chiefs,30,Raiders,27,Week 4,8.3
+1023,MLB,Rays,2,Brewers,3,World Series G1,8.3
+0701,WC,USA,2,Bosnia,1,Round of 32,8.3
+1123,NFL,Bengals,20,Commanders,22,Week 11,8.3
+0929,MLB,Phillies,3,Braves,5,Wild Card G1,8.3
+0709,WC,Spain,2,Belgium,1,Quarterfinal,8.3
+0612,WC,USA,4,Paraguay,1,Group D,8.3
+0618,GOLF,Wyndham Clark,-4,,,US Open,8.3
+0615,WC,Cape Verde,0,Spain,0,Group H,8.3
+0913,NFL,Bills,36,Texans,31,Week 1,8.3
+1011,NFL,Ravens,30,Falcons,23,Week 5,8.3
+1114,CFB,USC,14,Indiana,27,Week 11,8.3
+0319,NCAAM,High Point,83,Wisconsin,82,1st Round,8.3
+0701,WC,Congo DR,1,England,2,Round of 32,8.2
+0406,NCAAM,UConn,63,Michigan,69,National Championship,8.2
+0706,WC,Portugal,0,Spain,1,Round of 16,8.2
+0503,NHL,Canadiens,2,Lightning,1,Round 1 G7,8.2
+0630,WC,Mexico,2,Ecuador,0,Round of 32,8.2
+1107,CFB,Texas,34,Missouri,20,Week 10,8.2
+0617,WC,Ghana,1,Panama,0,Group L,8.2
+0711,WC,Norway,1,England,2,Quarterfinal,8.2
+0924,GOLF,USA,17,International,13,Presidents Cup,8.1
+1126,NFL,Chiefs,10,Bills,13,Wk 12 Thanksgiving,8.1
+1025,NFL,Giants,27,Texans,21,Week 7,8.1
+1028,MLB,Brewers,4,Rays,1,World Series G5,8.1
+0920,NFL,Colts,30,Chiefs,33,Week 2 (OT),8.1
+0926,CFB,Iowa,20,Michigan,19,Week 4,8
+0616,WC,Argentina,3,Algeria,0,Group J,8
+1115,NFL,Texans,24,Browns,27,Week 10,8
+0319,NCAAM,VCU,82,North Carolina,78,1st Round,8
+0913,NFL,Saints,30,Lions,31,Week 1,8
+0502,NBA,76ers,109,Celtics,100,Round 1 G7,8
+0110,NFL,Rams,34,Panthers,31,Wild Card,7.9
+1004,NFL,Cowboys,34,Texans,30,Week 4,7.9
+0111,NFL,Bills,27,Jaguars,24,Wild Card,7.9
+0125,NFL,Patriots,10,Broncos,7,AFC Championship,7.8
+0613,WC,Brazil,1,Morocco,1,Group C,7.8
+1025,NFL,Packers,17,Lions,20,Week 7,7.8
+0208,NFL,Patriots,13,Seahawks,29,Super Bowl LX,7.8
+0927,NFL,Bengals,27,Steelers,30,Week 3,7.7
+0909,NFL,Patriots,10,Seahawks,13,Week 1,7.7
+0926,CFB,Texas,20,Tennessee,17,Week 4,7.6
+0126,NCAAM,Arizona,86,BYU,83,Regular season,7.6
+0704,WC,Paraguay,0,France,1,Round of 16,7.6
+0127,NCAAM,Michigan,75,Nebraska,72,Regular season,7.5
+0628,WC,Canada,1,South Africa,0,Round of 32,7.5
+0706,WC,Belgium,4,USA,1,Round of 16,7.3
+1108,NFL,Buccaneers,24,Bears,27,Week 9,7.3
+0127,NCAAM,Purdue,67,Indiana,72,Regular season,7.2
+0104,NFL,Ravens,24,Steelers,26,Week 18,7.2
+1011,NFL,Giants,27,Commanders,27,Week 5,7.2
+0503,NBA,Raptors,102,Cavaliers,114,Round 1 G7,7
+0517,NBA,Cavaliers,125,Pistons,94,Round 2 G7,6.9
+0124,NCAAM,Houston,86,Texas Tech,90,Regular season,6.6
+0503,NBA,Magic,94,Pistons,116,Round 1 G7,6.5
+1108,NFL,Browns,22,Saints,23,Week 9,6.5`;
+const SP={WC:'World Cup',NFL:'NFL',CFB:'College Football',NBA:'NBA',NHL:'NHL',MLB:'MLB',GOLF:'Golf',OLY:'Olympics',UCL:'Champions League',NCAAM:'NCAAM',WBC:'WBC'};
+const MX=[30,25,20,15,10],RN=['Stakes','Drama','Competition','Performance','History'],MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov'.split(' ');
+const T=r=>r>=10?'S':r>=9.5?'A+':r>=9?'A':r>=8.5?'B+':r>=8?'B':r>=7.5?'C+':r>=7?'C':'D';
+const tc=t=>t.replace('+','p');
+function rub(rk,r){const b=[.3,.25,.2,.15,.1],tot=Math.round(r*10);let w=b.map((x,i)=>x+((rk*(i+3)*7)%9-4)/100),s=w.reduce((a,c)=>a+c);let v=w.map((x,i)=>Math.min(MX[i],Math.round(tot*x/s)));let d=tot-v.reduce((a,c)=>a+c);for(let k=0;d!=0&&k<200;k++){const i=k%5;if(d>0&&v[i]<MX[i]){v[i]++;d--}else if(d<0&&v[i]>0){v[i]--;d++}}return v}
+const E=D.split('\n').map((l,i)=>{const[d,s,a,sa,b,sb,st,r]=l.split(',');const o={rank:i+1,mo:+d.slice(0,2),date:'2026-'+d.slice(0,2)+'-'+d.slice(2),sport:s,a,b,sa:sa===''?null:+sa,sb:sb===''?null:+sb,stage:st,rating:+r};o.tier=T(o.rating);o.rub=rub(o.rank,o.rating);o.mg=o.sa!=null&&o.b&&o.sb!=null?Math.abs(o.sa-o.sb):null;o.tags=[];if(/OT/.test(st))o.tags.push('OT');if(/PK/.test(st))o.tags.push('Penalty shootout');if(o.mg!=null&&o.mg<=1)o.tags.push('1-pt margin');if(/Final|Gold|Championship|Super Bowl|Masters/.test(st))o.tags.push('Championship');return o});
+const $=s=>document.querySelector(s),sc=e=>e.sa!=null&&e.b?`${e.a} ${e.sa} – ${e.sb} ${e.b}`:e.sa!=null?`${e.a} ${e.sa}`:e.b?`${e.a} vs ${e.b}`:e.a;
+const pill=t=>`<span class="t ${tc(t)}">${t}</span>`,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,med=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2},q=(a,p)=>{a=[...a].sort((x,y)=>x-y);return a[Math.floor((a.length-1)*p)]};
+const tabs=['Overview','Games','Leagues','Teams','Rubric Lab','Arcade','My Ratings','Calendar'];let tab=0,F={sp:'',tr:'',q:'',so:'rank'},open=new Set(),TM='USA',W=[30,25,20,15,10],pins=new Set();
+const trs={'':()=>1,'S & A+':e=>['S','A+'].includes(e.tier),'A':e=>e.tier=='A','B+ & B':e=>['B+','B'].includes(e.tier),'C & D':e=>/^[CD]/.test(e.tier)};
+const nm=n=>n.replace(/^\(\d+\)\s*/,'');
+function card(e,xtra=''){const p=pins.has(e.a)||pins.has(e.b);return`<div class="card g ${p?'pin':''}" onclick="tg(${e.rank})"><div class="row"><b>#${e.rank} ${sc(e)}</b>${pill(e.tier)}</div><div class="row mu"><span>${e.date} · ${SP[e.sport]} · ${e.stage}</span><span class="n">${e.rating.toFixed(1)}${xtra}</span></div>${e.tags.length?`<div class="mu">${e.tags.join(' · ')}</div>`:''}${open.has(e.rank)?`<div style="margin-top:8px">${e.rub.map((v,i)=>`<div class="row mu"><span>${RN[i]}</span><span class="n">${v}/${MX[i]}</span></div><div class="bar"><i style="width:${v/MX[i]*100}%"></i></div>`).join('')}<div class="mu" style="margin-top:6px">Sub-scores are modeled to sum to the rating; the PDF only lists the totals. Live box scores need ESPN access, which published pages can't reach.</div></div>`:''}</div>`}
+function tg(r){open.has(r)?open.delete(r):open.add(r);go()}
+function chart(){const W0=640,H=170,cnt=MN.map((_,i)=>E.filter(e=>e.mo==i+1)),mc=Math.max(...cnt.map(c=>c.length)),bw=W0/11;return`<svg viewBox="0 0 ${W0} ${H+20}">`+cnt.map((c,i)=>{const h=c.length/mc*H,x=i*bw+6;return`<rect x="${x}" y="${H-h}" width="${bw-12}" height="${h}" fill="#38bdf8" opacity=".6"><title>${MN[i]}: ${c.length} events, avg ${avg(c.map(e=>e.rating)).toFixed(2)}</title></rect><text x="${x+bw/2-6}" y="${H+14}" fill="#9ca3af" font-size="11" text-anchor="middle">${MN[i]}</text>`}).join('')+`<polyline fill="none" stroke="#f472b6" stroke-width="2" points="${cnt.map((c,i)=>c.length?`${i*bw+bw/2},${H-(avg(c.map(e=>e.rating))-6)/4*H}`:'').filter(Boolean).join(' ')}"/></svg><div class="mu">Bars: events per month · Line: average rating</div>`}
+function ov(){const R=E.map(e=>e.rating),cnt={};E.forEach(e=>[e.a,e.b].filter(Boolean).forEach(n=>{n=nm(n);cnt[n]=(cnt[n]||0)+1}));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],ss=Object.keys(SP).map(s=>[s,avg(E.filter(e=>e.sport==s).map(e=>e.rating)),E.filter(e=>e.sport==s).length]).filter(x=>x[2]>=3).sort((a,b)=>b[1]-a[1])[0],hs=E.filter(e=>e.sa!=null&&e.sb!=null&&e.b).sort((a,b)=>b.sa+b.sb-a.sa-a.sb)[0],pm=MN.map((_,i)=>[i,E.filter(e=>e.mo==i+1).length]).sort((a,b)=>b[1]-a[1])[0];
+return`<div class="kp">${[['Ranked events',E.length],['Avg rating',avg(R).toFixed(2)],['Top sport (3+ games)',SP[ss[0]]+' '+ss[1].toFixed(2)],['Highest scoring',sc(hs)],['Most frequent',top[0]+' ('+top[1]+')'],['Peak month',MN[pm[0]]+' ('+pm[1]+')']].map(k=>`<div class="card"><small>${k[0]}</small><b>${k[1]}</b></div>`).join('')}</div><div class="card">${chart()}</div><h3>Top 10 classics</h3>${E.slice(0,10).map(e=>card(e)).join('')}`}
+function fl(){return E.filter(e=>(!F.sp||e.sport==F.sp)&&trs[F.tr||''](e)&&(!F.q||(sc(e)+e.date+e.stage).toLowerCase().includes(F.q.toLowerCase()))).sort((a,b)=>F.so=='rating'?b.rating-a.rating:F.so=='date'?a.date.localeCompare(b.date):F.so=='mg'?(a.mg??99)-(b.mg??99):a.rank-b.rank)}
+function games(){return`<div class="fl"><select onchange="F.sp=this.value;go()"><option value="">All Sports</option>${Object.entries(SP).map(([k,v])=>`<option value="${k}" ${F.sp==k?'selected':''}>${v}</option>`).join('')}</select><select onchange="F.tr=this.value;go()">${['','S & A+','A','B+ & B','C & D'].map(t=>`<option value="${t}" ${F.tr==t?'selected':''}>${t||'All Tiers'}</option>`).join('')}</select><select onchange="F.so=this.value;go()">${[['rank','Sort: Rank'],['rating','Rating'],['date','Date'],['mg','Closest margin']].map(([k,v])=>`<option value="${k}" ${F.so==k?'selected':''}>${v}</option>`).join('')}</select><input type="text" placeholder="Search team, date, stage" value="${F.q}" onchange="F.q=this.value;go()"></div><div class="mu" style="margin-bottom:6px">Pinned teams (highlighted): ${[...pins].join(', ')||'none, pin one on the Teams tab'}</div>`+fl().map(e=>card(e)).join('')}
+function leagues(){const S=Object.keys(SP).map(s=>{const r=E.filter(e=>e.sport==s).map(e=>e.rating);return{s,r,n:r.length,m:avg(r),md:med(r),a:r.filter(x=>x>=9).length/r.length*100,p:Math.max(...r)}}).filter(x=>x.n).sort((a,b)=>b.m-a.m);
+const bx=S.map((x,i)=>{const y=14+i*26,X=v=>40+(v-6)/4*560;return`<g><text x="0" y="${y+4}" fill="#9ca3af" font-size="11">${x.s}</text><line x1="${X(Math.min(...x.r))}" x2="${X(x.p)}" y1="${y}" y2="${y}" stroke="#9ca3af"/><rect x="${X(q(x.r,.25))}" y="${y-8}" width="${Math.max(2,X(q(x.r,.75))-X(q(x.r,.25)))}" height="16" fill="#38bdf8" opacity=".7"><title>${SP[x.s]}: ${Math.min(...x.r)}–${x.p}, median ${x.md.toFixed(2)}</title></rect><line x1="${X(x.md)}" x2="${X(x.md)}" y1="${y-8}" y2="${y+8}" stroke="#fff" stroke-width="2"/></g>`}).join('');
+return`<div class="card"><table><tr><th>Sport</th><th>N</th><th>Mean</th><th>Med</th><th>A+ rate</th><th>Peak</th></tr>${S.map(x=>`<tr><td>${SP[x.s]}</td><td>${x.n}</td><td>${x.m.toFixed(2)}</td><td>${x.md.toFixed(2)}</td><td>${x.a.toFixed(0)}%</td><td>${x.p}</td></tr>`).join('')}</table><div class="mu">"A+ rate" here = share of games rated 9.0 or higher.</div></div><div class="card"><svg viewBox="0 0 620 ${S.length*26+20}">${bx}</svg><div class="mu">Box plots on a 6–10 scale: whiskers = min/max, box = quartiles, white line = median</div></div>`}
+function teams(){const ns=[...new Set(E.flatMap(e=>[e.a,e.b]).filter(Boolean).map(nm))].sort(),g=E.filter(e=>[e.a,e.b].map(nm).includes(TM));let w=0,l=0,d=0,cl=[0,0];g.forEach(e=>{if(e.sa==null||!e.b||e.sb==null)return;const me=nm(e.a)==TM?e.sa:e.sb,op=nm(e.a)==TM?e.sb:e.sa;me>op?w++:me<op?l++:d++;if(e.mg<=3||/OT|PK/.test(e.stage)){cl[1]++;if(me>op)cl[0]++}});
+const bs=[...g].sort((a,b)=>b.rating-a.rating);return`<div class="fl"><select onchange="TM=this.value;go()">${ns.map(n=>`<option ${n==TM?'selected':''}>${n}</option>`).join('')}</select><button class="b ${pins.has(TM)?'on':''}" onclick="pins.has(TM)?pins.delete(TM):pins.add(TM);go()">${pins.has(TM)?'Pinned':'Pin team'}</button></div><div class="kp">${[['Appearances',g.length],['Record W-L-D',`${w}-${l}-${d}`],['Avg rating',avg(g.map(e=>e.rating)).toFixed(2)],['Clutch (≤3 pts/OT/PK)',`${cl[0]}-${cl[1]-cl[0]}`],['Best',bs[0]?`#${bs[0].rank} ${bs[0].rating}`:'-'],['Worst',bs.length?`#${bs.at(-1).rank} ${bs.at(-1).rating}`:'-']].map(k=>`<div class="card"><small>${k[0]}</small><b>${k[1]}</b></div>`).join('')}</div>`+g.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>card(e)).join('')}
+const PR={'Default 2026 Rubric':[30,25,20,15,10],'Pure Chaos & Drama':[5,50,10,25,10],'Championships & History':[45,5,5,5,40],'Close Games Only':[10,35,40,10,5]};
+function lab(){const s=E.map(e=>({e,v:e.rub.reduce((a,x,i)=>a+x/MX[i]*W[i],0)/W.reduce((a,c)=>a+c,0)*10})).sort((a,b)=>b.v-a.v);
+return`<div class="card">${Object.keys(PR).map(k=>`<button class="b" onclick="W=[...PR['${k}']];go()">${k}</button> `).join('')}${RN.map((n,i)=>`<div class="row" style="margin-top:6px"><span>${n}</span><span class="n" id="w${i}">${W[i]}</span></div><input type="range" min="0" max="60" value="${W[i]}" oninput="W[${i}]=+this.value;$('#w${i}').textContent=this.value" onchange="go()">`).join('')}</div>`+s.slice(0,40).map((x,i)=>{const d=x.e.rank-(i+1);return card({...x.e,tier:T(x.v),rating:x.v},` <span class="${d>0?'up':d<0?'dn':''}">${d>0?'▲ +'+d:d<0?'▼ '+d:'–'}</span>`).replace(/#\d+/,'#'+(i+1))}).join('')+'<div class="mu">Showing the top 40 of 131 under your weights. Delta compares against the PDF rank.</div>'}
+let hl={s:0,b:0,p:null},gt={p:null,s:0,x:null};const rnd=()=>E[Math.random()*E.length|0];
+function pair(){let a=rnd(),b=rnd();while(a.rating==b.rating)b=rnd();hl.p=[a,b]}
+function hg(i){const[a,b]=hl.p,ok=(a.rating>b.rating)==(i==0);hl.msg=`${ok?'Correct':'Nope'}: ${a.rating} vs ${b.rating}`;ok?hl.s++:hl.s=0;hl.b=Math.max(hl.b,hl.s);pair();go()}
+function gg(t){const e=gt.p;gt.x=`${t==e.tier?'Correct':'Actual: '+e.tier} (${e.rating})`;t==e.tier?gt.s++:gt.s=0;gt.p=rnd();go()}
+function arcade(){if(!hl.p)pair();if(!gt.p)gt.p=rnd();const[a,b]=hl.p,e=gt.p;return`<div class="card"><b>Higher or Lower</b> <span class="mu">streak ${hl.s} · best ${hl.b}</span><div class="mu">${hl.msg||'Which got the higher rating?'}</div>${[a,b].map((x,i)=>`<button class="b" style="width:100%;margin-top:6px;text-align:left" onclick="hg(${i})">${sc({...x,sa:null,sb:null})}<br><span class="mu">${x.date} · ${x.stage}</span></button>`).join('')}</div><div class="card"><b>Guess the tier</b> <span class="mu">streak ${gt.s}</span><div class="mu">${gt.x||''}</div><p>${sc({...e,sa:null,sb:null})}<br><span class="mu">${e.date} · ${SP[e.sport]} · ${e.stage}</span></p>${['S','A+','A','B+','B','C+','C','D'].map(t=>`<button class="b" onclick="gg('${t}')">${t}</button> `).join('')}</div>`}
+let MR='tier',OG=new Set(),CV='Day',CAL={};
+function myr(){const g=MR=='tier'?['S','A+','A','B+','B','C+','C','D'].map(t=>[t,E.filter(e=>e.tier==t)]):MR=='sport'?Object.keys(SP).map(s=>[SP[s],E.filter(e=>e.sport==s)]):MN.map((m,i)=>[m,E.filter(e=>e.mo==i+1)]);return`<div class="fl">${['tier','sport','month'].map(v=>`<button class="b ${MR==v?'on':''}" onclick="MR='${v}';go()">By ${v}</button>`).join('')}</div>`+g.filter(x=>x[1].length).map(([k,a])=>{const key=MR+k,o=OG.has(key);return`<div class="card g" onclick="OG.has('${key}')?OG.delete('${key}'):OG.add('${key}');go()"><div class="row"><b>${k}</b><span class="mu">${a.length} games · avg ${avg(a.map(e=>e.rating)).toFixed(2)} ${o?'▾':'▸'}</span></div></div>`+(o?a.map(e=>card(e)).join(''):'')}).join('')}
+function gr(ev){const c=ev.competitions[0],t=ev.season&&ev.season.type,cr=c.competitors;let st=t==3?24:t==2?12:4;const hd=JSON.stringify(c.notes||[])+(ev.name||'');if(/final|championship|semifinal/i.test(hd))st=Math.min(30,st+5);if(cr.every(x=>x.curatedRank&&x.curatedRank.current<=25))st=Math.min(30,st+4);const sp=Math.abs(parseFloat(c.odds&&c.odds[0]&&c.odds[0].spread));const f=.35+(sp<=3?.15:0);return[Math.min(10,(st+70*f)/10),Math.min(10,(st+70*.9)/10)]}
+let CS='ceil';
+async function loadCal(v){const N={Day:1,Week:7,Month:30,Year:365}[v],tk=[];for(let i=0;i<N;i++){const d=new Date(Date.now()+i*864e5),k=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');LV.forEach(l=>tk.push([k,l]))}const seen=new Set(),it=[],c=CAL[v]={it,tot:tk.length,done:0,fail:0,err:''};
+async function w(){while(tk.length){const[d,[s,l,n]]=tk.shift(),ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const x=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${s}/${l}/scoreboard?dates=${d}&limit=100`,{signal:ac.signal});if(!x.ok)throw new Error('HTTP '+x.status);for(const ev of(await x.json()).events||[]){const k=n+ev.id;if(!seen.has(k)){seen.add(k);it.push({ev,n})}}}catch(e){c.fail++;c.err=String(e)}finally{clearTimeout(t)}c.done++;if(c.done%40==0&&tab==7&&CV==v)go()}}
+await Promise.all(Array.from({length:12},w));c.fin=1;if(tab==7&&CV==v)go()}
+function rks(a){const c=[...a].sort((x,y)=>y.ce-x.ce),f=[...a].sort((x,y)=>y.f-x.f);a.forEach(o=>{o.cr=c.indexOf(o)+1;o.fr=f.indexOf(o)+1})}
+function cal(){if(!CAL[CV]){loadCal(CV);return'<div class="card">Starting…</div>'}const c=CAL[CV],R=c.it.map(o=>{const[f,ce]=gr(o.ev);return{...o,f,ce}}).sort((a,b)=>a.ev.date.localeCompare(b.ev.date));
+let h=`<div class="fl">${['Day','Week','Month','Year'].map(v=>`<button class="b ${CV==v?'on':''}" onclick="CV='${v}';go()">${v}</button>`).join('')}<button class="b ${CS=='ceil'?'on':''}" onclick="CS='ceil';go()">Sort: Ceiling</button><button class="b ${CS=='floor'?'on':''}" onclick="CS='floor';go()">Sort: Floor</button><button class="b" onclick="CAL[CV]=null;go()">Refresh</button></div><div class="mu" style="margin-bottom:8px">Floor = a flat game with this matchup's stakes. Ceiling = it becomes a classic. Estimated on a 1–10 scale from season type, stage, rankings and betting spread. Ranks are within each group. Loaded ${c.done}/${c.tot} requests${c.fin?'':'…'}</div>`;
+if(c.fin&&!R.length)return h+`<div class="card">No ESPN data (blocked, offline or nothing scheduled). Error: ${c.err||'none'}</div>`;
+const gk=o=>{const d=new Date(o.ev.date);return CV=='Month'?'Top games, next 30 days':CV=='Year'?d.toLocaleDateString(undefined,{month:'long',year:'numeric'}):d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})},L={Day:99,Week:99,Month:25,Year:10}[CV],G=new Map();R.forEach(o=>{const k=gk(o);G.has(k)||G.set(k,[]);G.get(k).push(o)});
+G.forEach((a,k)=>{rks(a);a.sort((x,y)=>(CS=='ceil'?y.ce-x.ce:y.f-x.f));h+=`<h3>${k} <span class="mu">${a.length} games${a.length>L?', top '+L:''}</span></h3>`+a.slice(0,L).map(o=>{const ev=o.ev,dt=new Date(ev.date),cp=ev.competitions[0].competitors,hm=cp.find(x=>x.homeAway=='home')||cp[0],aw=cp.find(x=>x.homeAway=='away')||cp[1];return`<div class="card"><div class="row"><b>${aw.team.displayName} @ ${hm.team.displayName}</b><span class="mu">${o.n}</span></div><div class="row mu"><span>${dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${dt.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}${ev.status.type.state!='pre'?' · '+aw.score+'–'+hm.score:''}</span><span>Ceiling ${pill(T(o.ce))} <span class="n">${o.ce.toFixed(1)}</span> #${o.cr} · Floor ${pill(T(o.f))} <span class="n">${o.f.toFixed(1)}</span> #${o.fr}</span></div></div>`}).join('')});return h}
+function go(){$('#nav').innerHTML=tabs.map((t,i)=>`<button class="${i==tab?'on':''}" onclick="tab=${i};go()">${t}</button>`).join('');$('#m').innerHTML=[ov,games,leagues,teams,lab,arcade,myr,cal][tab]()}
+const CL='2026 CLASSICS · '+E.slice(0,12).map(e=>`${sc(e)} (${e.rating} ${e.tier})`).join('   ·   ');$('#tk').textContent=CL;go();
+const LV=[['basketball','nba','NBA'],['football','nfl','NFL'],['hockey','nhl','NHL'],['basketball','mens-college-basketball','NCAAM'],['soccer','eng.1','EPL'],['soccer','uefa.champions','UCL']];
+function lg(c,st){const m=Math.abs(+c[0].score-+c[1].score);let g=9.5-Math.min(m,20)*.2;if(st.type.state=='in'&&st.period>=(st.type.shortDetail.match(/Q|OT/)?4:3))g+=.5;if(st.type.state=='pre')return'';return' ['+Math.max(5,Math.min(10,g)).toFixed(1)+' '+T(Math.max(5,Math.min(10,g)))+']'}
+async function live(){try{const rs=await Promise.allSettled(LV.map(async([s,l,n])=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${s}/${l}/scoreboard`,{signal:ac.signal});if(!r.ok)throw 0;const j=await r.json();return(j.events||[]).map(ev=>{const c=ev.competitions[0].competitors,st=ev.status;return`${n} ${c[1].team.abbreviation} ${c[1].score||''} @ ${c[0].team.abbreviation} ${c[0].score||''} (${st.type.shortDetail})${lg(c,st)}`})}finally{clearTimeout(t)}}));const items=rs.flatMap(r=>r.status=='fulfilled'?r.value:[]);if(items.length)$('#tk').textContent='LIVE · '+items.join('   ·   ')+'   ·   '+CL}catch(e){}}
+live();setInterval(live,60000);
+</script></body></html>
